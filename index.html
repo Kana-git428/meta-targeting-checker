@@ -233,6 +233,7 @@ Tourism (industry)
   function normalize(str) {
     return str
       .normalize('NFKC')           // 全角→半角
+      .replace(/["""''`]/g, '')    // クォート除去（Excel貼り付け対策）
       .replace(/[\s　]+/g, ' ')    // 連続空白を1つに
       .replace(/[（]/g, '(').replace(/[）]/g, ')')  // 全角カッコ
       .replace(/[、。，,]+/g, ',') // 読点・カンマ統一
