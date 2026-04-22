@@ -257,9 +257,12 @@ Tourism (industry)
     const na = normalize(a);
     const nb = normalize(b);
     if (na === nb) return true;
-    // カッコ内の補足を無視して比較
-    const strip = s => s.replace(/\(.*?\)/g, '').trim();
-    if (strip(na) === strip(nb)) return true;
+    // 指示書側にカッコがある場合のみカッコ内を除去して比較
+    // （「日本」が「日本（場所）」に誤マッチするのを防ぐため）
+    if (na.includes('(')) {
+      const strip = s => s.replace(/\(.*?\)/g, '').trim();
+      if (strip(na) === strip(nb)) return true;
+    }
     return false;
   }
 
