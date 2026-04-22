@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meta広告 詳細ターゲティング Wチェッカー</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: #f5f6fa;
+      color: #333;
+      min-height: 100vh;
+    }
+    header {
+      background: #1877f2;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { font-size: 18px; font-weight: 700; }
+    header span { font-size: 13px; opacity: 0.85; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+    .ad-set-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .ad-set-label label { font-size: 13px; color: #555; }
+    .ad-set-label input {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 14px;
+      width: 280px;
+    }
+
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 700px) { .panels { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+    .panel h2 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel .hint {
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+    textarea {
+      width: 100%;
+      height: 180px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 13px;
+      resize: vertical;
+      line-height: 1.6;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+    textarea:focus { outline: none; border-color: #1877f2; }
+    textarea.instruction { border-left: 3px solid #1877f2; }
+    textarea.actual { border-left: 3px solid #42b72a; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-check { background: #1877f2; color: white; }
+    .btn-check:hover { opacity: 0.9; }
+    .btn-clear { background: #e4e6eb; color: #333; }
+    .btn-clear:hover { background: #d8dadf; }
+
+    .result-box {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      display: none;
+    }
+    .result-box.visible { display: block; }
+
+    .summary {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 90px;
+    }
+    .badge .num { font-size: 28px; font-weight: 800; line-height: 1; }
+    .badge.ok { background: #e6f4ea; color: #1e7e34; }
+    .badge.missing { background: #fff3e0; color: #c65a00; }
+    .badge.extra { background: #fce8e6; color: #c5221f; }
+    .badge.total { background: #e8f0fe; color: #1a56db; }
+    .badge.actual-total { background: #f3e8ff; color: #6b21a8; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 16px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid #eee;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tag.ok { background: #e6f4ea; color: #1e7e34; border: 1px solid #a8d5b5; }
+    .tag.missing { background: #fff3e0; color: #c65a00; border: 1px solid #fcc69a; }
+    .tag.extra { background: #fce8e6; color: #c5221f; border: 1px solid #f5b7b1; }
+
+    .verdict {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      text-align: center;
+    }
+    .verdict.pass { background: #e6f4ea; color: #1e7e34; }
+    .verdict.fail { background: #fce8e6; color: #c5221f; }
+
+    .empty-note {
+      color: #888;
+      font-size: 13px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Meta広告 詳細ターゲティング Wチェッカー</h1>
+    <span>入稿指示書 ↔ 広告セット設定の突き合わせツール</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="ad-set-label">
+    <label>広告セット名（任意）:</label>
+    <input type="text" id="adSetName" placeholder="例: 20240422_旅行好き_広告セットA">
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <h2>📄 入稿指示書のターゲティング</h2>
+      <p class="hint">指示書から詳細ターゲティング部分をそのままコピペ（読点・カンマ・改行で区切りOK）</p>
+      <textarea class="instruction" id="instruction" placeholder="例）公共放送、日本(場所)、ラジオ 、日本の観光、旅行(旅行・観光)、
+Tourism (industry)、日本語、外国語、言語教育、Language school、
+留学、留学生(高等教育) 、Study Abroad 、
+Japanese cuisine (food & drink)、J-POP、Japanese popular culture"></textarea>
+    </div>
+    <div class="panel">
+      <h2>🖥 Meta広告セットの実際の設定</h2>
+      <p class="hint">Meta広告マネージャーの詳細ターゲティング項目をコピペ</p>
+      <textarea class="actual" id="actual" placeholder="例）公共放送
+日本
+ラジオ
+日本の観光
+旅行（旅行・観光）
+Tourism (industry)
+..."></textarea>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-check" onclick="check()">チェックする</button>
+    <button class="btn-clear" onclick="clearAll()">クリア</button>
+  </div>
+
+  <div class="result-box" id="result">
+    <div id="adSetNameDisplay" style="font-size:15px; font-weight:700; margin-bottom:14px; color:#1877f2;"></div>
+    <div class="summary" id="summary"></div>
+    <div id="details"></div>
+    <div class="verdict" id="verdict"></div>
+  </div>
+
+</div>
+
+<script>
+  function normalize(str) {
+    return str
+      .normalize('NFKC')           // 全角→半角
+      .replace(/[\s　]+/g, ' ')    // 連続空白を1つに
+      .replace(/[（]/g, '(').replace(/[）]/g, ')')  // 全角カッコ
+      .replace(/[、。，,]+/g, ',') // 読点・カンマ統一
+      .trim()
+      .toLowerCase();
+  }
+
+  function parseItems(text, removeCategories) {
+    return text
+      .split(/[、\n,，]+/)
+      .map(s => s.trim())
+      .filter(s => {
+        if (!s.length) return false;
+        // Meta広告マネージャーのパンくず行（「興味・関心 > ...」など）を除外
+        if (removeCategories && s.includes('>')) return false;
+        return true;
+      });
+  }
+
+  function fuzzyMatch(a, b) {
+    const na = normalize(a);
+    const nb = normalize(b);
+    if (na === nb) return true;
+    // カッコ内の補足を無視して比較
+    const strip = s => s.replace(/\(.*?\)/g, '').trim();
+    if (strip(na) === strip(nb)) return true;
+    return false;
+  }
+
+  function findMatch(item, list) {
+    return list.find(other => fuzzyMatch(item, other));
+  }
+
+  function check() {
+    const instructionText = document.getElementById('instruction').value;
+    const actualText = document.getElementById('actual').value;
+    const adSetName = document.getElementById('adSetName').value.trim();
+
+    if (!instructionText.trim() || !actualText.trim()) {
+      alert('両方に内容を入力してください。');
+      return;
+    }
+
+    const instrItems = parseItems(instructionText, false);
+    const actualItems = parseItems(actualText, true);
+
+    const matched = [];
+    const missing = [];  // 指示書にあるが広告セットにない
+    const extra = [];    // 広告セットにあるが指示書にない
+
+    instrItems.forEach(item => {
+      const m = findMatch(item, actualItems);
+      if (m) matched.push({ instr: item, actual: m });
+      else missing.push(item);
+    });
+
+    actualItems.forEach(item => {
+      const m = findMatch(item, instrItems);
+      if (!m) extra.push(item);
+    });
+
+    // 表示
+    const resultBox = document.getElementById('result');
+    resultBox.classList.add('visible');
+
+    document.getElementById('adSetNameDisplay').textContent =
+      adSetName ? `📌 広告セット: ${adSetName}` : '';
+
+    // サマリーバッジ
+    document.getElementById('summary').innerHTML = `
+      <div class="badge total"><span class="num">${instrItems.length}</span>指示書項目数</div>
+      <div class="badge actual-total"><span class="num">${actualItems.length}</span>広告セット設定数</div>
+      <div class="badge ok"><span class="num">${matched.length}</span>一致</div>
+      <div class="badge missing"><span class="num">${missing.length}</span>指示書にあるが未設定</div>
+      <div class="badge extra"><span class="num">${extra.length}</span>指示書にない設定</div>
+    `;
+
+    // 詳細
+    let html = '';
+
+    if (matched.length > 0) {
+      html += `<div class="section-title">✅ 一致した項目 (${matched.length}件)</div><div class="tag-list">`;
+      matched.forEach(({ instr }) => {
+        html += `<span class="tag ok">✓ ${esc(instr)}</span>`;
+      });
+      html += `</div>`;
+    }
+
+    if (missing.length > 0) {
+      html += `<div class="section-title">⚠️ 指示書にあるが広告セットに未設定 (${missing.length}件)</div><div class="tag-list">`;
+      missing.forEach(item => {
+        html += `<span class="tag missing">！ ${esc(item)}</span>`;
+      });
+      html += `</div>`;
+    }
+
+    if (extra.length > 0) {
+      html += `<div class="section-title">🔴 指示書にない設定が広告セットに存在 (${extra.length}件)</div><div class="tag-list">`;
+      extra.forEach(item => {
+        html += `<span class="tag extra">× ${esc(item)}</span>`;
+      });
+      html += `</div>`;
+    }
+
+    document.getElementById('details').innerHTML = html;
+
+    const verdict = document.getElementById('verdict');
+    if (missing.length === 0 && extra.length === 0) {
+      verdict.textContent = '✅ OK！指示書と広告セットのターゲティングが完全に一致しています';
+      verdict.className = 'verdict pass';
+    } else {
+      const msgs = [];
+      if (missing.length > 0) msgs.push(`未設定 ${missing.length}件`);
+      if (extra.length > 0) msgs.push(`余分な設定 ${extra.length}件`);
+      verdict.textContent = `⚠️ 要確認：${msgs.join('、')}があります`;
+      verdict.className = 'verdict fail';
+    }
+
+    resultBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function clearAll() {
+    document.getElementById('instruction').value = '';
+    document.getElementById('actual').value = '';
+    document.getElementById('adSetName').value = '';
+    document.getElementById('result').classList.remove('visible');
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+</body>
+</html>
